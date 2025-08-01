@@ -1,6 +1,7 @@
 { lib
 , buildDunePackage
 , fetchFromGitHub
+, makeWrapper
 , yojson
 , cmdliner
 , merlin
@@ -28,6 +29,8 @@ buildDunePackage rec {
 
   duneVersion = "3";
   minimalOCamlVersion = "4.08";
+
+  nativeBuildInputs = [ makeWrapper ];
 
   # Fix the ppxlib compatibility issue
   postPatch = ''
@@ -59,6 +62,11 @@ buildDunePackage rec {
   ];
 
   doCheck = false;
+
+  postInstall = ''
+    wrapProgram $out/bin/merlint \
+      --prefix PATH : ${lib.makeBinPath [ merlin ]}
+  '';
 
   meta = with lib; {
     description = "OCaml linter enforcing modern coding conventions";
